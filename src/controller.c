@@ -725,6 +725,7 @@ static void pcat_controller_command_modem_status_get_func(
     gint signal_strength = 0;
     gchar *isp_name = NULL;
     gchar *isp_plmn = NULL;
+    gchar *iccid = NULL;
     gint code = 0;
     const gchar *mode_str = "none", *sim_state_str = "absent";
     gboolean rfkill_state = FALSE;
@@ -734,7 +735,7 @@ static void pcat_controller_command_modem_status_get_func(
     json_object_object_add(rroot, "command", child);
 
     if(!pcat_modem_manager_status_get(&mode, &sim_state, &rfkill_state,
-        &signal_strength, &isp_name, &isp_plmn))
+        &signal_strength, &isp_name, &isp_plmn, &iccid))
     {
         code = 1;
     }
@@ -831,8 +832,12 @@ static void pcat_controller_command_modem_status_get_func(
     child = json_object_new_int(signal_strength);
     json_object_object_add(rroot, "signal-strength", child);
 
+    child = json_object_new_string(iccid!=NULL ? iccid : "");
+    json_object_object_add(rroot, "iccid", child);
+
     g_free(isp_name);
     g_free(isp_plmn);
+    g_free(iccid);
 
     pcat_controller_unix_socket_output_json_push(ctrl_data, connection_data,
         rroot);

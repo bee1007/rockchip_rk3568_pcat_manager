@@ -46,6 +46,7 @@ typedef struct _PCatModemManagerData
     PCatModemManagerSIMState sim_state;
     gchar *isp_name;
     gchar *isp_plmn;
+    gchar *iccid;
 
     libusb_context *usb_ctx;
 
@@ -537,6 +538,18 @@ static inline void pcat_modem_manager_external_control_exec_line_parser(
                             g_free(mm_data->isp_plmn);
                         }
                         mm_data->isp_plmn = g_strdup(value_raw_str);
+                    }
+                }
+                else if(g_strcmp0(cmd, "ICCIDINFO")==0)
+                {
+                    value_raw_str = g_hash_table_lookup(table, "ID");
+                    if(value_raw_str!=NULL)
+                    {
+                        if(mm_data->iccid!=NULL)
+                        {
+                            g_free(mm_data->iccid);
+                        }
+                        mm_data->iccid = g_strdup(value_raw_str);
                     }
                 }
 
@@ -1183,7 +1196,7 @@ void pcat_modem_manager_uninit()
 
 gboolean pcat_modem_manager_status_get(PCatModemManagerMode *mode,
     PCatModemManagerSIMState *sim_state, gboolean *rfkill_state,
-    gint *signal_strength, gchar **isp_name, gchar **isp_plmn)
+    gint *signal_strength, gchar **isp_name, gchar **isp_plmn, gchar **iccid)
 {
     if(!g_pcat_modem_manager_data.initialized)
     {
@@ -1213,6 +1226,10 @@ gboolean pcat_modem_manager_status_get(PCatModemManagerMode *mode,
     if(isp_plmn!=NULL)
     {
         *isp_plmn = g_strdup(g_pcat_modem_manager_data.isp_plmn);
+    }
+    if (iccid!=NULL)
+    {
+        *iccid = g_strdup(g_pcat_modem_manager_data.iccid);
     }
 
     return TRUE;
